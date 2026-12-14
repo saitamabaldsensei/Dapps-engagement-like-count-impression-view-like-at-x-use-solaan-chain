@@ -1,0 +1,59 @@
+
+contract SocialEngagement {
+    struct Post {
+        string content;
+        uint64 impressions;
+        uint64 views;
+        uint64 likes;
+    }
+
+    Post[] public posts;
+
+    mapping(uint64 => mapping(address => bool)) public liked;
+
+    event PostCreated(uint64 postId);
+    event EngagementUpdated(uint64 postId);
+
+    function createPost(string memory content) public {
+        posts.push(Post(content, 0, 0, 0));
+        emit PostCreated(uint64(posts.length - 1));
+    }
+
+    function recordImpression(uint64 postId) public {
+        require(postId < posts.length);
+        posts[postId].impressions++;
+        emit EngagementUpdated(postId);
+    }
+
+    function recordView(uint64 postId) public {
+        require(postId < posts.length);
+        posts[postId].views++;
+        emit EngagementUpdated(postId);
+    }
+
+    function likePost(uint64 postId) public {
+        require(postId < posts.length);
+        require(!liked[postId][address(this)]);
+
+        liked[postId][address(this)] = true;
+        posts[postId].likes++;
+
+        emit EngagementUpdated(postId);
+    }
+
+    function getStats(uint64 postId)
+        public view returns (
+            uint64 impressions,
+            uint64 views,
+            uint64 likes
+        )
+    {
+        Post storage p = posts[postId];
+
+        return (
+            p.impressions,
+            p.views,
+            p.likes
+        );
+    }
+}
